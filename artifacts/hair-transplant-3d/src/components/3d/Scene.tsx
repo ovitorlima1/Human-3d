@@ -18,44 +18,45 @@ interface SceneProps {
 function Lights({ clayMode }: { clayMode: boolean }) {
   return (
     <>
-      {/* Soft ambient */}
-      <ambientLight intensity={clayMode ? 0.55 : 0.42} color={clayMode ? "#e0e0e0" : "#f0d8c0"} />
+      {/* Ambient — keep low so shadows show structure */}
+      <ambientLight intensity={clayMode ? 0.40 : 0.30} color={clayMode ? "#d8d8d8" : "#f0d8c0"} />
 
-      {/* Main key light — upper-front-right */}
+      {/* Key light — upper-front-right, strong to define anatomy */}
       <directionalLight
-        position={[2.8, 4.5, 3.2]}
-        intensity={clayMode ? 2.2 : 1.9}
-        color={clayMode ? "#ffffff" : "#fff6e8"}
+        position={[2.5, 4.0, 3.5]}
+        intensity={clayMode ? 2.8 : 2.4}
+        color={clayMode ? "#ffffff" : "#fff8f0"}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
         shadow-camera-near={0.5}
-        shadow-camera-far={20}
+        shadow-camera-far={22}
         shadow-camera-left={-4}
         shadow-camera-right={4}
-        shadow-camera-top={4}
+        shadow-camera-top={5}
         shadow-camera-bottom={-4}
+        shadow-bias={-0.0005}
       />
 
-      {/* Fill light — left side, cool */}
+      {/* Fill — opposite side, softer/cooler to avoid flattening */}
       <directionalLight
-        position={[-3.5, 1.5, 1.0]}
-        intensity={clayMode ? 0.5 : 0.45}
-        color={clayMode ? "#c8d8e8" : "#b8d0f0"}
+        position={[-3.5, 1.0, 1.5]}
+        intensity={clayMode ? 0.55 : 0.50}
+        color={clayMode ? "#ccdaec" : "#aac4ee"}
       />
 
-      {/* Rim light from behind — separates head from bg */}
+      {/* Rim / back — separates head from background */}
       <directionalLight
-        position={[-0.5, 2, -4]}
-        intensity={clayMode ? 0.8 : 0.65}
-        color={clayMode ? "#d8d8d8" : "#ffd8a0"}
+        position={[0, 1.8, -4.5]}
+        intensity={clayMode ? 0.85 : 0.70}
+        color={clayMode ? "#dddddd" : "#ffd090"}
       />
 
-      {/* Under-chin soft fill */}
-      <pointLight position={[0, -2.5, 2.5]} intensity={0.22} color={clayMode ? "#b0c0d0" : "#c8d4ff"} />
+      {/* Under-chin bounce */}
+      <pointLight position={[0, -2.8, 2.8]} intensity={0.20} color={clayMode ? "#b0c0d0" : "#c0ccff"} />
 
-      {/* Top scalp light */}
-      <pointLight position={[0, 5, 0.5]} intensity={0.35} color={clayMode ? "#ffffff" : "#fffae0"} />
+      {/* Top scalp highlight */}
+      <pointLight position={[0, 5.5, 0.5]} intensity={0.45} color={clayMode ? "#ffffff" : "#fff6d0"} />
     </>
   );
 }
