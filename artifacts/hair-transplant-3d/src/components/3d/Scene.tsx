@@ -12,18 +12,20 @@ interface SceneProps {
   onZoneClick: (zone: ZoneData) => void;
   autoRotate: boolean;
   viewPreset: string;
+  clayMode: boolean;
 }
 
-function Lights() {
+function Lights({ clayMode }: { clayMode: boolean }) {
   return (
     <>
-      {/* Soft ambient fill */}
-      <ambientLight intensity={0.45} color="#e8d5c0" />
-      {/* Main key light — slightly warm, from upper-front-right */}
+      {/* Soft ambient */}
+      <ambientLight intensity={clayMode ? 0.55 : 0.42} color={clayMode ? "#e0e0e0" : "#f0d8c0"} />
+
+      {/* Main key light — upper-front-right */}
       <directionalLight
-        position={[2.5, 4, 3]}
-        intensity={1.8}
-        color="#fff5e8"
+        position={[2.8, 4.5, 3.2]}
+        intensity={clayMode ? 2.2 : 1.9}
+        color={clayMode ? "#ffffff" : "#fff6e8"}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -34,47 +36,46 @@ function Lights() {
         shadow-camera-top={4}
         shadow-camera-bottom={-4}
       />
-      {/* Fill light from left — cool blue */}
-      <directionalLight position={[-3, 2, 1]} intensity={0.55} color="#b8d4f0" />
-      {/* Rim light from behind — warm glow to separate head from background */}
-      <directionalLight position={[0, 1, -4]} intensity={0.7} color="#ffe4c0" />
-      {/* Subtle under-light for chin/neck */}
-      <pointLight position={[0, -2, 2]} intensity={0.25} color="#d0c8ff" />
-      {/* Top light for scalp */}
-      <pointLight position={[0, 4, 0]} intensity={0.4} color="#ffffff" />
+
+      {/* Fill light — left side, cool */}
+      <directionalLight
+        position={[-3.5, 1.5, 1.0]}
+        intensity={clayMode ? 0.5 : 0.45}
+        color={clayMode ? "#c8d8e8" : "#b8d0f0"}
+      />
+
+      {/* Rim light from behind — separates head from bg */}
+      <directionalLight
+        position={[-0.5, 2, -4]}
+        intensity={clayMode ? 0.8 : 0.65}
+        color={clayMode ? "#d8d8d8" : "#ffd8a0"}
+      />
+
+      {/* Under-chin soft fill */}
+      <pointLight position={[0, -2.5, 2.5]} intensity={0.22} color={clayMode ? "#b0c0d0" : "#c8d4ff"} />
+
+      {/* Top scalp light */}
+      <pointLight position={[0, 5, 0.5]} intensity={0.35} color={clayMode ? "#ffffff" : "#fffae0"} />
     </>
   );
 }
 
 const VIEW_PRESETS: Record<string, { position: [number, number, number] }> = {
-  front: { position: [0, 0.1, 3.8] },
-  back: { position: [0, 0.1, -3.8] },
-  left: { position: [-3.8, 0.1, 0] },
-  right: { position: [3.8, 0.1, 0] },
-  top: { position: [0, 4.0, 0.01] },
-  "three-quarter": { position: [2.2, 1.2, 2.8] },
+  front: { position: [0, 0.12, 4.0] },
+  back: { position: [0, 0.12, -4.0] },
+  left: { position: [-4.0, 0.12, 0] },
+  right: { position: [4.0, 0.12, 0] },
+  top: { position: [0, 4.2, 0.01] },
+  "three-quarter": { position: [2.4, 1.3, 3.0] },
 };
 
-interface ErrorBoundaryProps {
-  children: ReactNode;
-  fallback: ReactNode;
-}
-interface ErrorBoundaryState {
-  hasError: boolean;
-}
-
-class WebGLErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  constructor(props: ErrorBoundaryProps) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
+// ─── Error boundary ───────────────────────────────────────────────
+interface EBProps { children: ReactNode; fallback: ReactNode }
+interface EBState { hasError: boolean }
+class WebGLErrorBoundary extends Component<EBProps, EBState> {
+  constructor(p: EBProps) { super(p); this.state = { hasError: false }; }
+  static getDerivedStateFromError(): EBState { return { hasError: true }; }
+  render() { return this.state.hasError ? this.props.fallback : this.props.children; }
 }
 
 function WebGLFallback() {
@@ -88,77 +89,70 @@ function WebGLFallback() {
       </div>
       <h3 className="text-lg font-semibold text-slate-200 mb-2">GPU nao disponivel</h3>
       <p className="text-sm text-slate-400 max-w-sm">
-        A renderizacao 3D requer suporte a WebGL/GPU. Tente abrir em um navegador com aceleracao grafica habilitada (Chrome, Firefox, Edge).
+        A renderizacao 3D requer suporte a WebGL/GPU. Abra em Chrome, Firefox ou Edge com aceleracao grafica ativada.
       </p>
     </div>
   );
 }
 
-export function Scene({
-  wireframe,
-  showZones,
-  showGrid,
-  selectedZone,
-  onZoneClick,
-  autoRotate,
-  viewPreset,
-}: SceneProps) {
+// ─── Scene ────────────────────────────────────────────────────────
+export function Scene({ wireframe, showZones, showGrid, selectedZone, onZoneClick, autoRotate, viewPreset, clayMode }: SceneProps) {
   const controlsRef = useRef<any>(null);
   const preset = VIEW_PRESETS[viewPreset] || VIEW_PRESETS["three-quarter"];
+  const bgColor = clayMode ? "#606060" : "#0d1117";
 
   return (
     <WebGLErrorBoundary fallback={<WebGLFallback />}>
       <Canvas
-        shadows="soft"
+        shadows
         gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.1,
+          toneMappingExposure: clayMode ? 1.0 : 1.1,
           powerPreference: "low-power",
           failIfMajorPerformanceCaveat: false,
         }}
         onCreated={({ gl }) => {
-          gl.setClearColor(new THREE.Color("#0d1117"), 1);
+          gl.setClearColor(new THREE.Color(bgColor), 1);
         }}
-        style={{ background: "transparent" }}
+        style={{ background: bgColor }}
       >
-        <PerspectiveCamera makeDefault fov={42} position={preset.position} near={0.1} far={50} />
-
-        <Lights />
+        <PerspectiveCamera makeDefault fov={40} position={preset.position} near={0.1} far={50} />
+        <Lights clayMode={clayMode} />
 
         <Suspense fallback={null}>
-          <group position={[0, 0.15, 0]}>
+          <group position={[0, 0.2, 0]}>
             <HumanHead
               wireframe={wireframe}
               showZones={showZones}
               selectedZone={selectedZone}
               onZoneClick={onZoneClick}
               autoRotate={autoRotate}
+              clayMode={clayMode}
             />
           </group>
 
-          {/* Soft contact shadow under the head */}
           <ContactShadows
             position={[0, -1.45, 0]}
-            opacity={0.55}
+            opacity={clayMode ? 0.4 : 0.55}
             scale={4}
             blur={2.5}
             far={2}
-            color="#000020"
+            color={clayMode ? "#404040" : "#000020"}
           />
         </Suspense>
 
         {showGrid && (
           <Grid
             position={[0, -1.45, 0]}
-            args={[10, 10]}
+            args={[12, 12]}
             cellSize={0.5}
             cellThickness={0.4}
-            cellColor="#334155"
+            cellColor={clayMode ? "#888888" : "#334155"}
             sectionSize={2}
             sectionThickness={0.8}
-            sectionColor="#475569"
-            fadeDistance={8}
+            sectionColor={clayMode ? "#aaaaaa" : "#475569"}
+            fadeDistance={9}
             fadeStrength={1.5}
             followCamera={false}
           />
@@ -166,12 +160,12 @@ export function Scene({
 
         <OrbitControls
           ref={controlsRef}
-          target={[0, 0.15, 0]}
+          target={[0, 0.2, 0]}
           enablePan
           enableZoom
           enableRotate
-          minDistance={1.8}
-          maxDistance={9}
+          minDistance={2.0}
+          maxDistance={10}
           makeDefault
         />
       </Canvas>
