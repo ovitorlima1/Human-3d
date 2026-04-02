@@ -1,7 +1,8 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Grid, PerspectiveCamera, ContactShadows } from "@react-three/drei";
-import { Suspense, useRef, Component, ReactNode } from "react";
+import { Suspense, useRef, MutableRefObject, Component, ReactNode } from "react";
 import { HumanHead, ZoneData } from "./HumanHead";
+import { HeadPose } from "@/hooks/useFaceTracking";
 import * as THREE from "three";
 
 interface SceneProps {
@@ -13,6 +14,7 @@ interface SceneProps {
   autoRotate: boolean;
   viewPreset: string;
   clayMode: boolean;
+  poseRef?: MutableRefObject<HeadPose | null>;
 }
 
 function Lights({ clayMode }: { clayMode: boolean }) {

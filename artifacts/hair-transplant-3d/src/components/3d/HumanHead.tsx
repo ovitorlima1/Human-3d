@@ -1,7 +1,8 @@
-import { useRef, useEffect, useMemo } from "react";
+import { useRef, useEffect, useMemo, MutableRefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { HeadPose } from "@/hooks/useFaceTracking";
 
 export interface ZoneData {
   id: string;
@@ -18,6 +19,7 @@ interface HumanHeadProps {
   onZoneClick: (zone: ZoneData) => void;
   autoRotate: boolean;
   clayMode?: boolean;
+  poseRef?: MutableRefObject<HeadPose | null>;
 }
 
 // Model bounding box (raw): x[-1.93,1.93] y[-1.41,2.44] z[-0.40,4.66]
@@ -124,6 +126,8 @@ function ZoneMarker({
 // ─────────────────────────────────────────────────────────────────
 //  MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────
+const SMOOTH = 0.14; // lerp factor — lower = smoother / more lag
+
 export function HumanHead({
   wireframe,
   showZones,
@@ -131,6 +135,7 @@ export function HumanHead({
   onZoneClick,
   autoRotate,
   clayMode = false,
+  poseRef,
 }: HumanHeadProps) {
   const groupRef = useRef<THREE.Group>(null);
   const { scene } = useGLTF("/male_head.glb");
@@ -138,10 +143,19 @@ export function HumanHead({
   // Clone the scene so we don't mutate the cached original
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
-  // Auto-rotate
+  // Animation frame: auto-rotate OR face-tracking
   useFrame((_, dt) => {
-    if (groupRef.current && autoRotate) {
-      groupRef.current.rotation.y += dt * 0.28;
+    if (!groupRef.current) return;
+    const group = groupRef.current;
+
+    if (poseRef?.current) {
+      // Face tracking mode — smoothly lerp toward detected pose
+      const { pitch, yaw, roll } = poseRef.current;
+      group.rotation.x += (pitch - group.rotation.x) * SMOOTH;
+      group.rotation.y += (yaw   - group.rotation.y) * SMOOTH;
+      group.rotation.z += (roll  - group.rotation.z) * SMOOTH;
+    } else if (autoRotate) {
+      group.rotation.y += dt * 0.28;
     }
   });
 
