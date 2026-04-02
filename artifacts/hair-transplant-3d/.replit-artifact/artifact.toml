@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Visualizador 3D - Transplante Capilar"
+version = "1.0.0"
+id = "artifacts/hair-transplant-3d"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21453
+
+[services.development]
+run = "pnpm --filter @workspace/hair-transplant-3d run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hair-transplant-3d", "run", "build" ]
+publicDir = "artifacts/hair-transplant-3d/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21453"
+BASE_PATH = "/"
