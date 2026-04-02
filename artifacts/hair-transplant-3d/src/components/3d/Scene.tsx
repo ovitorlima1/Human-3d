@@ -99,7 +99,7 @@ function WebGLFallback() {
 }
 
 // ─── Scene ────────────────────────────────────────────────────────
-export function Scene({ wireframe, showZones, showGrid, selectedZone, onZoneClick, autoRotate, viewPreset, clayMode }: SceneProps) {
+export function Scene({ wireframe, showZones, showGrid, selectedZone, onZoneClick, autoRotate, viewPreset, clayMode, poseRef }: SceneProps) {
   const controlsRef = useRef<any>(null);
   const preset = VIEW_PRESETS[viewPreset] || VIEW_PRESETS["three-quarter"];
   const bgColor = clayMode ? "#606060" : "#0d1117";
@@ -132,6 +132,7 @@ export function Scene({ wireframe, showZones, showGrid, selectedZone, onZoneClic
               onZoneClick={onZoneClick}
               autoRotate={autoRotate}
               clayMode={clayMode}
+              poseRef={poseRef}
             />
           </group>
 
