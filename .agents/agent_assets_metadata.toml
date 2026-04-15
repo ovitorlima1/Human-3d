@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "-NgCOI6GOqI7SKlylPJEs"
+uri = "file://README.md"
+type = "text"
+title = "README.md — Visualizador 3D Capilar"
